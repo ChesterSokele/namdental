@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-export const inputCls = "block h-11 w-full rounded-xl border border-navy-900/20 bg-white px-3 text-base";
+export const inputCls = "block h-11 w-full min-w-0 rounded-xl border border-navy-900/20 bg-white px-3 text-base";
 export const areaCls = "block w-full rounded-xl border border-navy-900/20 bg-white px-3 py-2 text-base";
 export const btnCls = "inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-navy-900 disabled:opacity-50";
 export const btnOutlineCls = "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-navy-900/20 bg-white px-5 text-sm font-semibold text-navy-900 hover:border-brand-700 hover:text-brand-700";

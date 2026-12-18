@@ -33,7 +33,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const days = Array.from({ length: (view === "day" ? 1 : view === "week" ? 7 : Math.round((Date.parse(end) - Date.parse(start)) / 86400000)) }, (_, i) => addDays(start, i));
 
   const chip = (a: AppointmentRow) => (
-    <Link key={a.id} href={`/admin/appointments/${a.id}`} className="flex items-center gap-1.5 rounded-lg bg-white/80 px-2 py-1 text-xs hover:bg-brand-50">
+    <Link key={a.id} href={`/admin/appointments/${a.id}`} className="flex min-w-0 items-center gap-1.5 rounded-lg bg-white/80 px-2 py-1 text-xs hover:bg-brand-50">
       <span aria-hidden className={cn("size-2 shrink-0 rounded-full", statusDot[a.status])} />
       <span className="font-semibold">{formatTime(a.starts_at)}</span><span className="truncate">{a.patient_name}</span><span className="sr-only">, {a.status}</span>
     </Link>
@@ -45,9 +45,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         {(["day", "week", "month"] as View[]).map((v) => <Link key={v} href={href(v, date)} aria-current={v === view ? "page" : undefined} className={cn(btnOutlineCls, v === view && "!border-brand-700 !bg-brand-700 !text-white")}>{v[0].toUpperCase() + v.slice(1)}</Link>)}
         <Link className={btnOutlineCls} href="/admin/appointments">List view</Link>
       </PageTitle>
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <Link className={btnOutlineCls} href={href(view, prev)}>Previous</Link>
-        <h2 className="text-center font-semibold">{title}</h2>
+        <h2 className="order-last w-full text-center font-semibold sm:order-none sm:w-auto">{title}</h2>
         <div className="flex gap-2"><Link className={btnOutlineCls} href={href(view, today)}>Today</Link><Link className={btnOutlineCls} href={href(view, next)}>Next</Link></div>
       </div>
       {view === "day" ? (
@@ -57,12 +57,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
       ) : (
         <>
           {view === "month" && <div aria-hidden className="mb-1 hidden grid-cols-7 gap-2 text-center text-xs font-semibold text-navy-700 md:grid">{["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <span key={d}>{d}</span>)}</div>}
-          <div className={cn("grid gap-2", view === "week" ? "md:grid-cols-7" : "md:grid-cols-7")}>
+          <div className="grid grid-cols-1 gap-2 md:grid-cols-7 [&>*]:min-w-0">
             {days.map((d) => {
               const list = byDay.get(d) ?? [];
               const outside = view === "month" && d.slice(0, 7) !== monthStart(date).slice(0, 7);
               return (
-                <div key={d} className={cn("glass min-h-24 rounded-2xl p-2", outside && "opacity-50", d === today && "ring-2 ring-brand-700")}>
+                <div key={d} className={cn("glass min-h-24 overflow-hidden rounded-2xl p-2", outside && "!bg-white/30 !shadow-none", view === "month" && list.length === 0 && "hidden md:block", d === today && "ring-2 ring-brand-700")}>
                   <Link href={href("day", d)} className="mb-1 block text-xs font-semibold text-navy-700 hover:underline">{label(d, { weekday: "short", day: "numeric", month: view === "month" ? undefined : "short" })}</Link>
                   <div className="space-y-1">{(view === "month" ? list.slice(0, 3) : list).map(chip)}{view === "month" && list.length > 3 && <Link className="text-xs font-semibold text-brand-700" href={href("day", d)}>+{list.length - 3} more</Link>}</div>
                 </div>

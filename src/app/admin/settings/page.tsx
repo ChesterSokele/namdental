@@ -28,7 +28,7 @@ function WeekForm({ prefix, rows }: { prefix: string; rows: Win[] }) {
             <legend className="sr-only">{DAYS[wd]}</legend>
             <span aria-hidden className="font-medium">{DAYS[wd]}</span>
             {[0, 1].map((i) => (
-              <span key={i} className="flex items-center gap-2">
+              <span key={i} className="flex min-w-0 items-center gap-2">
                 <input type="time" name={`${prefix}_${wd}_${i + 1}_open`} defaultValue={(w[i]?.opens ?? w[i]?.starts)?.slice(0, 5)} aria-label={`${DAYS[wd]} window ${i + 1} opens`} className={inputCls} />
                 <span aria-hidden>–</span>
                 <input type="time" name={`${prefix}_${wd}_${i + 1}_close`} defaultValue={(w[i]?.closes ?? w[i]?.ends)?.slice(0, 5)} aria-label={`${DAYS[wd]} window ${i + 1} closes`} className={inputCls} />

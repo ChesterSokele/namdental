@@ -14,7 +14,7 @@ export default function ServicesPage() {
     <>
       <PageHero title="Dental services" intro="Treatments offered at Dental.nam. Contact us to discuss what is right for you." />
       <Section>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{services.map((s) => <ServiceCard key={s.slug} service={s} />)}</div>
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{services.map((s) => <ServiceCard key={s.slug} service={s} as="h2" />)}</div>
       </Section>
     </>
   );

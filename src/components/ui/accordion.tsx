@@ -9,9 +9,11 @@ export function AccordionItem({ className, ...props }: React.ComponentProps<type
   return <AccordionPrimitive.Item className={cn("glass rounded-2xl", className)} {...props} />;
 }
 
-export function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+export function AccordionTrigger({ className, children, level = "h3", ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger> & { level?: "h2" | "h3" }) {
+  const H = level;
   return (
-    <AccordionPrimitive.Header className="flex">
+    <AccordionPrimitive.Header asChild>
+      <H className="flex">
       <AccordionPrimitive.Trigger
         className={cn("group flex min-h-14 flex-1 items-center justify-between gap-4 px-6 py-4 text-left font-semibold", className)}
         {...props}
@@ -19,6 +21,7 @@ export function AccordionTrigger({ className, children, ...props }: React.Compon
         {children}
         <ChevronDown aria-hidden className="size-5 shrink-0 text-brand-700 transition-transform duration-200 group-data-[state=open]:rotate-180" />
       </AccordionPrimitive.Trigger>
+      </H>
     </AccordionPrimitive.Header>
   );
 }

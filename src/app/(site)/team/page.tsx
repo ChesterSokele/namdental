@@ -9,7 +9,7 @@ export default function TeamPage() {
   return (
     <>
       <PageHero title="Our team" intro="The dental professionals at Dental.nam." />
-      <Section><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{team.map((t) => <TeamCard key={t.slug} member={t} />)}</div></Section>
+      <Section><div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{team.map((t) => <TeamCard key={t.slug} member={t} as="h2" />)}</div></Section>
     </>
   );
 }

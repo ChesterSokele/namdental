@@ -8,7 +8,8 @@ Website and appointment platform for Dental.nam (Windhoek, Namibia). See `docs/P
 - Phase 3 (backend): done — Postgres schema, booking engine, public booking wizard, patient manage-link, staff login
 - Phase 4 (admin dashboard, appointments list + day/week/month calendar, patient CRM, staff, settings, audit log): done
 - Phase 5 (notifications): done — outbox dispatcher, Resend email channel, retries, admin view, WhatsApp scaffold (inactive). Email needs your Resend keys; see `docs/NOTIFICATIONS.md`. Not live-tested against Resend.
-- Phase 6-7 (broader testing, deployment docs): pending
+- Phase 6 (testing & hardening): done — 102 automated tests + ~100 browser checks, CSP/HSTS, accessibility and responsive fixes; see `docs/TESTING.md`
+- Phase 7 (deployment docs): pending
 
 ## Develop
 ```bash

@@ -13,7 +13,7 @@ export default function FaqPage() {
         <Accordion type="single" collapsible className="space-y-3">
           {faqs.map((f, i) => (
             <AccordionItem key={f.q} value={`q${i}`}>
-              <AccordionTrigger>{f.q}</AccordionTrigger>
+              <AccordionTrigger level="h2">{f.q}</AccordionTrigger>
               <AccordionContent>{f.a}</AccordionContent>
             </AccordionItem>
           ))}

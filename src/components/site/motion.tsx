@@ -1,6 +1,8 @@
 "use client";
 import { LazyMotion, MotionConfig, domAnimation, m, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /** Lazy-loads only the DOM animation features; honours prefers-reduced-motion. */
 export function MotionProvider({ children }: { children: React.ReactNode }) {
@@ -29,11 +31,16 @@ export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true });
   const reduce = useReducedMotion();
-  const [value, setValue] = useState(reduce ? to : 0);
+  // Server and first client render both show the final value (no hydration mismatch, readable without JS).
+  const [value, setValue] = useState(to);
+  const started = useRef(false);
+
+  // Before first paint, rewind to 0 so it can count up when scrolled into view (skipped for reduced motion).
+  useIsoLayoutEffect(() => { if (!reduce) setValue(0); }, [reduce]);
 
   useEffect(() => {
-    if (!inView) return;
-    if (reduce) { setValue(to); return; }
+    if (!inView || reduce || started.current) return;
+    started.current = true;
     const start = performance.now();
     const duration = 1200;
     let frame = requestAnimationFrame(function tick(now) {

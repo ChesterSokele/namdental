@@ -6,13 +6,13 @@ import { Button } from "@/components/ui/button";
 import { ClinicImage } from "./placeholder-image";
 import { HoverLift } from "./motion";
 
-export function ServiceCard({ service }: { service: Service }) {
+export function ServiceCard({ service, as: H = "h3" }: { service: Service; as?: "h2" | "h3" }) {
   return (
     <HoverLift className="h-full">
       <article className="glass flex h-full flex-col overflow-hidden rounded-3xl">
         <ClinicImage src={service.image} alt={service.title} className="aspect-[16/10]" />
         <div className="flex flex-1 flex-col p-6">
-          <h3 className="text-xl font-semibold">{service.title}</h3>
+          <H className="text-xl font-semibold">{service.title}</H>
           <p className="mt-2 flex-1 text-navy-700">{service.summary}</p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button asChild size="sm"><Link href={`/book?service=${service.slug}`}>Book Appointment</Link></Button>
@@ -26,12 +26,12 @@ export function ServiceCard({ service }: { service: Service }) {
   );
 }
 
-export function TeamCard({ member }: { member: TeamMember }) {
+export function TeamCard({ member, as: H = "h3" }: { member: TeamMember; as?: "h2" | "h3" }) {
   return (
     <article className="glass overflow-hidden rounded-3xl">
       <ClinicImage src={member.photo} alt={member.name} className="aspect-[4/3]" />
       <div className="p-6">
-        <h3 className="text-xl font-semibold">{member.name}</h3>
+        <H className="text-xl font-semibold">{member.name}</H>
         <p className="text-brand-700">{member.title}</p>
         <dl className="mt-4 space-y-2 text-sm text-navy-700">
           <div><dt className="font-semibold text-navy-900">Qualifications</dt><dd>{member.qualifications ?? "To be provided by the clinic."}</dd></div>
