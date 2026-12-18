@@ -7,7 +7,7 @@ Website and appointment platform for Dental.nam (Windhoek, Namibia). See `docs/P
 - Phase 2 (public site): done — Next.js 16, Tailwind 4, Motion, Radix accordion
 - Phase 3 (backend): done — Postgres schema, booking engine, public booking wizard, patient manage-link, staff login
 - Phase 4 (admin dashboard, appointments list + day/week/month calendar, patient CRM, staff, settings, audit log): done
-- Phase 5 (email via Resend, WhatsApp scaffold): pending — notifications are currently only QUEUED in the `notifications` table; nothing is sent
+- Phase 5 (notifications): done — outbox dispatcher, Resend email channel, retries, admin view, WhatsApp scaffold (inactive). Email needs your Resend keys; see `docs/NOTIFICATIONS.md`. Not live-tested against Resend.
 - Phase 6-7 (broader testing, deployment docs): pending
 
 ## Develop
@@ -53,4 +53,4 @@ Production admin: `ADMIN_PASSWORD=... npx tsx --env-file=.env scripts/create-adm
 
 Authorization lives in `src/server/auth/permissions.ts` and is enforced server-side on every page and server action. Viewing a patient profile is written to the audit log.
 
-Known gaps: public clinic details are still edited in `src/content/clinic.ts` (no admin editor yet); no MFA; emails are queued not sent (Phase 5).
+Known gaps: public clinic details are still edited in `src/content/clinic.ts` (no admin editor yet); no MFA.

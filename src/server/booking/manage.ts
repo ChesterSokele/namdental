@@ -46,6 +46,8 @@ export async function reschedule(id: string, newStart: Date, actorStaffId: strin
       throw e;
     }
     await audit({ actorStaffId, actor: "staff", action: "rescheduled", entity: "appointment", entityId: id }, c);
+    const pe = await c.query<{ email: string | null }>("SELECT p.email FROM appointments a JOIN patients p ON p.id = a.patient_id WHERE a.id = $1", [id]);
+    if (pe.rows[0]?.email) await c.query("INSERT INTO notifications (appointment_id, channel, template, recipient) VALUES ($1,'email','booking_rescheduled',$2)", [id, pe.rows[0].email]);
   });
 }
 
@@ -60,6 +62,7 @@ export async function requestCancel(reference: string, token: string, reason?: s
   if (!a || !["pending", "confirmed"].includes(a.status)) return false;
   await query("UPDATE appointments SET cancel_requested_at = now(), cancel_reason = $2, updated_at = now() WHERE id = $1", [a.id, reason?.slice(0, 300) ?? null]);
   await audit({ actor: "patient-web", action: "cancel_requested", entity: "appointment", entityId: a.id });
+  await query("INSERT INTO notifications (appointment_id, channel, template, recipient, payload) VALUES ($1,'email','clinic_patient_request','clinic',$2)", [a.id, JSON.stringify({ kind: "cancellation" })]);
   return true;
 }
 
@@ -68,6 +71,7 @@ export async function requestReschedule(reference: string, token: string, note: 
   if (!a || !["pending", "confirmed"].includes(a.status)) return false;
   await query("UPDATE appointments SET reschedule_requested_at = now(), reschedule_note = $2, updated_at = now() WHERE id = $1", [a.id, note.slice(0, 300)]);
   await audit({ actor: "patient-web", action: "reschedule_requested", entity: "appointment", entityId: a.id });
+  await query("INSERT INTO notifications (appointment_id, channel, template, recipient, payload) VALUES ($1,'email','clinic_patient_request','clinic',$2)", [a.id, JSON.stringify({ kind: "reschedule" })]);
   return true;
 }
 

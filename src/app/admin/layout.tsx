@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, ClipboardList, LayoutDashboard, ScrollText, Settings, Users, UserCog } from "lucide-react";
+import { Bell, CalendarDays, ClipboardList, LayoutDashboard, ScrollText, Settings, Users, UserCog } from "lucide-react";
 import { can, roleLabel } from "@/server/auth/permissions";
 import { getCurrentStaff, logout } from "@/server/auth/session";
 import { redirect } from "next/navigation";
@@ -27,6 +27,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/patients", label: "Patients", icon: Users, show: can(staff.role, "patients:view") },
     { href: "/admin/staff", label: "Staff", icon: UserCog, show: can(staff.role, "staff:manage") },
     { href: "/admin/settings", label: "Settings", icon: Settings, show: can(staff.role, "settings:manage") },
+    { href: "/admin/notifications", label: "Notifications", icon: Bell, show: can(staff.role, "settings:manage") },
     { href: "/admin/audit", label: "Audit log", icon: ScrollText, show: can(staff.role, "audit:view") },
   ].filter((n) => n.show);
 

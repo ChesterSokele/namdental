@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { dispatchSafely } from "@/server/notifications/dispatch";
 import { bookingSchema, createBooking, SlotUnavailableError } from "@/server/booking/create";
 import { clientIp, rateLimit, sameOrigin } from "@/server/security";
 
@@ -20,6 +21,7 @@ export async function POST(req: Request) {
     const { website: _w, ...input } = parsed.data;
     void _w;
     const b = await createBooking(input);
+    after(dispatchSafely); // send emails after the response; failures are recorded, never thrown
     return NextResponse.json({ reference: b.reference, token: b.token, startsAt: b.startsAt.toISOString() }, { status: 201 });
   } catch (e) {
     if (e instanceof SlotUnavailableError) return NextResponse.json({ error: "That time was just taken. Please choose another." }, { status: 409 });

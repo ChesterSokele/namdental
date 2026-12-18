@@ -2,7 +2,7 @@ import type { PoolClient } from "pg";
 import { z } from "zod";
 import { audit } from "../audit";
 import { withTransaction } from "../db/pool";
-import { newReference, newToken, normalizePhone, sha256 } from "../security";
+import { appointmentToken, newReference, normalizePhone, sha256 } from "../security";
 import { dateInTz } from "@/lib/time";
 import { getAvailability } from "./availability";
 
@@ -46,7 +46,7 @@ export type CreatedBooking = { id: string; reference: string; token: string; sta
  */
 export async function createBooking(
   input: Omit<BookingInput, "website">,
-  opts: { status?: "pending" | "confirmed"; actorStaffId?: string; patientId?: string; now?: Date } = {},
+  opts: { status?: "pending" | "confirmed"; actorStaffId?: string; patientId?: string; now?: Date; skipPatientEmail?: boolean } = {},
 ): Promise<CreatedBooking> {
   const startsAt = new Date(input.startsAt);
   return withTransaction(async (c) => {
@@ -58,8 +58,8 @@ export async function createBooking(
     const endsAt = new Date(startsAt.getTime() + dur * 60_000);
 
     const patientId = opts.patientId ?? (await upsertPatient(c, { fullName: input.fullName, phone: input.phone, email: input.email, contactMethod: input.contactMethod, source: opts.actorStaffId ? "manual" : "web", consent: input.consent }));
-    const token = newToken();
     const reference = newReference();
+    const token = appointmentToken(reference);
     await c.query("SAVEPOINT reserve");
     try {
       const r = await c.query<{ id: string }>(
@@ -67,10 +67,14 @@ export async function createBooking(
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
         [reference, patientId, match.dentistId, input.serviceId, startsAt, endsAt, opts.status ?? "pending", input.note || null, sha256(token)]);
       await audit({ actorStaffId: opts.actorStaffId, actor: opts.actorStaffId ? "staff" : "patient-web", action: "appointment_created", entity: "appointment", entityId: r.rows[0].id }, c);
-      await c.query(
-        `INSERT INTO notifications (appointment_id, channel, template, recipient, payload) VALUES
-         ($1,'email','booking_received',$2,$3), ($1,'email','clinic_new_booking','clinic',$3)`,
-        [r.rows[0].id, input.email, JSON.stringify({ reference })]);
+      const confirmed = (opts.status ?? "pending") === "confirmed";
+      if (!opts.skipPatientEmail) {
+        await c.query("INSERT INTO notifications (appointment_id, channel, template, recipient, payload) VALUES ($1,'email',$2,$3,$4)",
+          [r.rows[0].id, confirmed ? "booking_confirmed" : "booking_received", input.email, JSON.stringify({ reference })]);
+      }
+      if (!opts.actorStaffId) {
+        await c.query("INSERT INTO notifications (appointment_id, channel, template, recipient, payload) VALUES ($1,'email','clinic_new_booking','clinic',$2)", [r.rows[0].id, JSON.stringify({ reference })]);
+      }
       return { id: r.rows[0].id, reference, token, startsAt, endsAt, dentistId: match.dentistId };
     } catch (e) {
       if ((e as { code?: string }).code === "23P01") { await c.query("ROLLBACK TO SAVEPOINT reserve"); throw new SlotUnavailableError(); }

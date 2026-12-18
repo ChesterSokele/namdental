@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { dispatchSafely } from "@/server/notifications/dispatch";
 import { headers } from "next/headers";
 import { z } from "zod";
 import { requestCancel, requestReschedule } from "@/server/booking/manage";
@@ -15,5 +17,6 @@ export async function manageAction(formData: FormData) {
   const back = `/booking/manage?ref=${encodeURIComponent(ref)}&token=${encodeURIComponent(token)}`;
   if (!(await rateLimit(`manage:${clientIp(await headers())}`, 10, 600))) redirect(`${back}&result=limited`);
   const ok = kind === "cancel" ? await requestCancel(ref, token, note) : kind === "reschedule" ? await requestReschedule(ref, token, note ?? "") : false;
+  if (ok) after(dispatchSafely);
   redirect(`${back}&result=${ok ? kind : "failed"}`);
 }

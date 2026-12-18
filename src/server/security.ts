@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 import { query } from "./db/pool";
 
 export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -39,4 +39,14 @@ export function normalizePhone(raw: string): string {
   if (d.startsWith("264")) return d;
   if (d.startsWith("0")) return "264" + d.slice(1);
   return d;
+}
+
+/**
+ * Booking-manage token derived from the reference with a server secret. Only its SHA-256 is stored,
+ * yet notification emails can rebuild the manage link later without keeping a plaintext secret.
+ */
+export function appointmentToken(reference: string): string {
+  const secret = process.env.APP_SECRET;
+  if (!secret || (process.env.NODE_ENV === "production" && secret.length < 32)) throw new Error("APP_SECRET must be set (32+ characters in production)");
+  return createHmac("sha256", secret).update("manage:" + reference).digest("base64url");
 }

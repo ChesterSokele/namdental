@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { dispatchSafely, retryFailed } from "@/server/notifications/dispatch";
 import { z } from "zod";
 import { audit } from "@/server/audit";
 import { can } from "@/server/auth/permissions";
@@ -64,6 +66,7 @@ export async function appointmentOpAction(fd: FormData) {
     if (!can(staff.role, "appointments:manage_all") && !["completed", "no_show"].includes(to)) throw new AdminError("You can only mark your own appointments completed or no-show.");
     await loadScoped(staff, id);
     await changeStatus(id, to, staff.id);
+    after(dispatchSafely);
     return `Appointment marked ${to.replace("_", "-")}.`;
   });
 }
@@ -76,6 +79,7 @@ export async function rescheduleAction(fd: FormData) {
     const when = new Date(text(fd, "startsAt"));
     if (Number.isNaN(when.getTime())) throw new AdminError("Choose a time.");
     await reschedule(id, when, staff.id);
+    after(dispatchSafely);
     return "Appointment rescheduled.";
   });
 }
@@ -90,8 +94,9 @@ export async function bookForPatientAction(fd: FormData) {
     const b = await createBooking(
       { serviceId: uuid.parse(text(fd, "serviceId")), dentistId: text(fd, "dentistId") === "any" ? "any" : uuid.parse(text(fd, "dentistId")), startsAt: new Date(text(fd, "startsAt")).toISOString(),
         fullName: p.full_name, phone: p.phone, email: p.email ?? "no-email@invalid.example", contactMethod: p.preferred_contact, consent: true },
-      { status: "confirmed", actorStaffId: staff.id, patientId },
+      { status: "confirmed", actorStaffId: staff.id, patientId, skipPatientEmail: !p.email },
     );
+    after(dispatchSafely);
     return `Booked and confirmed (${b.reference}).`;
   });
 }
@@ -250,5 +255,17 @@ export async function deleteTimeOffAction(fd: FormData) {
     await query("DELETE FROM time_off WHERE id = $1", [id]);
     await audit({ actorStaffId: staff.id, actor: "staff", action: "time_off_deleted", entity: "time_off", entityId: id });
     return "Unavailable period removed.";
+  });
+}
+
+/* ---------- notifications ---------- */
+export async function retryNotificationAction(fd: FormData) {
+  const staff = await requirePermission("settings:manage");
+  await guarded(fd, "/admin/notifications", async () => {
+    const id = uuid.parse(text(fd, "id"));
+    await retryFailed(id);
+    await audit({ actorStaffId: staff.id, actor: "staff", action: "notification_retry", entity: "notification", entityId: id });
+    after(dispatchSafely);
+    return "Queued for another attempt.";
   });
 }
