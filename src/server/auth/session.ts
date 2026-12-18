@@ -71,3 +71,11 @@ export async function requirePermission(p: Permission): Promise<CurrentStaff> {
   if (!can(s.role, p)) redirect("/admin?denied=1");
   return s;
 }
+
+/** Any role that may see appointments (all of them, or only their own). */
+export async function requireAppointmentAccess(): Promise<CurrentStaff> {
+  const s = await getCurrentStaff();
+  if (!s) redirect("/admin/login");
+  if (!can(s.role, "appointments:manage_all") && !can(s.role, "appointments:own")) redirect("/admin?denied=1");
+  return s;
+}

@@ -6,7 +6,7 @@ Website and appointment platform for Dental.nam (Windhoek, Namibia). See `docs/P
 - Phase 1 (plan): done
 - Phase 2 (public site): done — Next.js 16, Tailwind 4, Motion, Radix accordion
 - Phase 3 (backend): done — Postgres schema, booking engine, public booking wizard, patient manage-link, staff login
-- Phase 4 (admin dashboard UI, calendar, CRM, staff, settings): pending
+- Phase 4 (admin dashboard, appointments list + day/week/month calendar, patient CRM, staff, settings, audit log): done
 - Phase 5 (email via Resend, WhatsApp scaffold): pending — notifications are currently only QUEUED in the `notifications` table; nothing is sent
 - Phase 6-7 (broader testing, deployment docs): pending
 
@@ -41,3 +41,16 @@ Production admin: `ADMIN_PASSWORD=... npx tsx --env-file=.env scripts/create-adm
 - **Double-booking**: Postgres `EXCLUDE USING gist` on (dentist, time range) for pending/confirmed appointments; verified by concurrent-insert test.
 - **Service durations are 30-min placeholders**; opening hours seeded from unverified listings. Both are for the clinic to configure (admin settings UI arrives in Phase 4).
 - **RLS**: enabled on all tables; `anon`/`authenticated` have no grants. The browser never connects to the database; only server code does, with `DATABASE_URL`.
+
+## Admin area (`/admin`)
+| Section | Who |
+|---|---|
+| Overview, Appointments, Calendar | all roles (dentists: own appointments only, patient contact details hidden) |
+| Patients (search, profiles, manual registration, book for patient, notes) | receptionist, clinic admin, super admin |
+| Staff (add, role, deactivate, password reset) | clinic admin, super admin (only super admins manage super admins) |
+| Settings (hours, services, dentists + availability, booking rules, holidays/time off, notifications) | clinic admin, super admin |
+| Audit log | clinic admin, super admin |
+
+Authorization lives in `src/server/auth/permissions.ts` and is enforced server-side on every page and server action. Viewing a patient profile is written to the audit log.
+
+Known gaps: public clinic details are still edited in `src/content/clinic.ts` (no admin editor yet); no MFA; emails are queued not sent (Phase 5).
