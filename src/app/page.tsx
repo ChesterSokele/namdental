@@ -12,7 +12,7 @@ import { ContactBlock } from "@/components/site/contact-block";
 
 const reasons = [
   { icon: MapPin, title: "Central Windhoek location", text: "Right behind Wernhil Mall with accessible parking." },
-  { icon: ScanLine, title: "Modern technology", text: "Intraoral scanning is listed among our services." },
+  { icon: ScanLine, title: "Modern technology", text: "Intraoral scanning is among our services." },
   { icon: HeartHandshake, title: "For the whole family", text: "Services include children's visits." },
   { icon: ShieldCheck, title: "Clear, simple booking", text: "Request a time online or reach us by phone or WhatsApp." },
 ];
@@ -35,7 +35,7 @@ export default function HomePage() {
             </p>
             <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-6xl">Dental care in the heart of Windhoek.</h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-navy-700">
-              {clinic.name} welcomes patients at 22 Wecke Street, behind Wernhil Mall. From routine check-ups to cosmetic and restorative treatment, book your visit in a few simple steps.
+              {clinic.name} welcomes patients at Wecke Street, behind Wernhil Mall. From routine check-ups to cosmetic and restorative treatment, book your visit in a few simple steps.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link href="/book"><CalendarCheck aria-hidden className="size-5" />Book an Appointment</Link></Button>

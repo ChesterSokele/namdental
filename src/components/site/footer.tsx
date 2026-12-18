@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { clinic } from "@/content/clinic";
 
@@ -6,7 +7,7 @@ export function Footer() {
     <footer className="mt-12 bg-navy-900 text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-3">
         <div>
-          <p className="text-xl font-bold">{clinic.name}</p>
+          <Image src="/logo.png" alt={clinic.name} width={1432} height={1134} className="h-24 w-auto rounded-2xl bg-white p-2" />
           <p className="mt-2 text-white/80">{clinic.tagline}</p>
           <p className="mt-4 text-white/80">{clinic.address.street}, {clinic.address.locality}<br />{clinic.address.landmark}</p>
         </div>

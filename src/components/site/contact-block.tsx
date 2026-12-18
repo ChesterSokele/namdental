@@ -24,7 +24,7 @@ export function ContactBlock() {
         </Button>
       </div>
       <div className="glass min-h-80 overflow-hidden rounded-3xl p-2">
-        <iframe title="Map showing Dental.nam, 22 Wecke Street, Windhoek" src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-80 w-full rounded-[1.25rem] border-0" />
+        <iframe title="Map showing Dental.nam, Wecke Street, Windhoek" src={mapSrc} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-80 w-full rounded-[1.25rem] border-0" />
       </div>
     </div>
   );

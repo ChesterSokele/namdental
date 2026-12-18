@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, m } from "motion/react";
@@ -30,7 +31,7 @@ export function Nav({ name }: { name: string }) {
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 sm:px-6">
       <nav aria-label="Main" className="glass mx-auto flex max-w-6xl items-center justify-between rounded-full px-4 py-2 sm:px-6">
-        <Link href="/" className="text-lg font-bold tracking-tight">{name}</Link>
+        <Link href="/" aria-label={`${name} home`} className="flex items-center"><Image src="/logo.png" alt={name} width={1432} height={1134} priority className="h-11 w-auto" /></Link>
         <ul className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <li key={l.href}>
