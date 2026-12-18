@@ -61,3 +61,13 @@ export async function requireRole(...roles: Role[]): Promise<CurrentStaff> {
   if (roles.length && !roles.includes(s.role)) redirect("/admin?denied=1");
   return s;
 }
+
+import { can, type Permission } from "./permissions";
+
+/** Guard by permission rather than role name. */
+export async function requirePermission(p: Permission): Promise<CurrentStaff> {
+  const s = await getCurrentStaff();
+  if (!s) redirect("/admin/login");
+  if (!can(s.role, p)) redirect("/admin?denied=1");
+  return s;
+}
