@@ -44,7 +44,7 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={0.15}>
             <div className="glass rounded-[2rem] p-3">
-              <ClinicImage alt="Dental.nam clinic" className="aspect-[5/4] rounded-[1.5rem]" priority />
+              <ClinicImage src="/images/clinic/waiting-room.webp" alt="The bright reception and waiting area at Dental.nam" className="aspect-[5/4] rounded-[1.5rem]" priority />
             </div>
           </Reveal>
         </section>

@@ -10,7 +10,7 @@ export function ServiceCard({ service, as: H = "h3" }: { service: Service; as?: 
   return (
     <HoverLift className="h-full">
       <article className="glass flex h-full flex-col overflow-hidden rounded-3xl">
-        <ClinicImage src={service.image} alt={service.title} className="aspect-[16/10]" />
+        <ClinicImage src={service.image} alt={service.imageAlt ?? service.title} className="aspect-[16/10]" />
         <div className="flex flex-1 flex-col p-6">
           <H className="text-xl font-semibold">{service.title}</H>
           <p className="mt-2 flex-1 text-navy-700">{service.summary}</p>
@@ -29,7 +29,7 @@ export function ServiceCard({ service, as: H = "h3" }: { service: Service; as?: 
 export function TeamCard({ member, as: H = "h3" }: { member: TeamMember; as?: "h2" | "h3" }) {
   return (
     <article className="glass overflow-hidden rounded-3xl">
-      <ClinicImage src={member.photo} alt={member.name} className="aspect-[4/3]" />
+      <ClinicImage src={member.photo} alt={member.photoAlt ?? member.name} className="aspect-[4/3] [&_img]:object-[50%_25%]" />
       <div className="p-6">
         <H className="text-xl font-semibold">{member.name}</H>
         <p className="text-brand-700">{member.title}</p>

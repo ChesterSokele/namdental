@@ -14,7 +14,7 @@ export function Footer() {
         <nav aria-label="Footer">
           <p className="font-semibold">Explore</p>
           <ul className="mt-3 space-y-2 text-white/80">
-            {[["/services", "Services"], ["/team", "Our Team"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/book", "Book an Appointment"], ["/privacy", "Privacy Notice"]].map(([h, l]) => (
+            {[["/services", "Services"], ["/team", "Our Team"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/book", "Book an Appointment"], ["/privacy", "Privacy Notice"], ["/photo-credits", "Photo Credits"]].map(([h, l]) => (
               <li key={h}><Link className="hover:text-white hover:underline" href={h}>{l}</Link></li>
             ))}
           </ul>

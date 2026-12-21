@@ -25,7 +25,7 @@ export default async function ServicePage({ params }: Props) {
       <PageHero title={s.title} intro={s.summary} />
       <Section>
         <div className="grid items-start gap-10 lg:grid-cols-2">
-          <ClinicImage src={s.image} alt={s.title} className="aspect-[4/3] rounded-3xl" />
+          <ClinicImage src={s.image} alt={s.imageAlt ?? s.title} className="aspect-[4/3] rounded-3xl" />
           <div>
             <p className="leading-relaxed text-navy-700">[Editable placeholder] Detailed information about {s.title.toLowerCase()} will be added by the clinic. Speak to the dentist about whether this treatment is suitable for you.</p>
             <div className="mt-8 flex flex-wrap gap-3">
