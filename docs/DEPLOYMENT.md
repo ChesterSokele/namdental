@@ -55,7 +55,7 @@ Database credentials and keys must only ever live in these server-side variables
 ### Option A: Vercel + managed Postgres (recommended)
 1. Push the repo to GitHub and import it in Vercel (framework: Next.js; build `npm run build`).
 2. Add the environment variables from section 2 for the *Production* environment.
-3. `vercel.json` already schedules `/api/cron/notifications` every 10 minutes. This needs a paid plan; on Hobby only daily crons are allowed.
+3. `vercel.json` schedules the retry sweep `/api/cron/notifications` once a day (Hobby-safe; emails still send immediately at booking time). **A schedule more frequent than daily makes Vercel reject the deployment on Hobby.** On Pro, change it to `*/10 * * * *`.
 4. Set the custom domain; Vercel issues HTTPS. Then set `NEXT_PUBLIC_SITE_URL` to that domain and redeploy.
 5. Verify: open `/`, make a test booking, open `/admin`, and `curl -i -H "Authorization: Bearer $CRON_SECRET" https://your-domain/api/cron/notifications` (should return 200; without the header, 401).
 
@@ -111,7 +111,7 @@ Patient contact details are personal data. Treat backups as seriously as the dat
 | When | Task |
 |---|---|
 | Daily (first weeks) | Admin → Notifications: look for `failed` emails and retry; check new bookings are being confirmed |
-| Weekly | Skim the audit log for unexpected actions; confirm the cron is still running (queued items older than ~15 min mean it is not) |
+| Weekly | Skim the audit log for unexpected actions; confirm the cron is still running (on a daily schedule, failed emails wait for the next run or a manual retry) |
 | Monthly | `npm audit`; update dependencies in a branch, run `npm test` and `npm run build`, deploy; confirm a backup restores |
 | Quarterly | Review staff accounts and roles; rotate `CRON_SECRET` and the Resend key (rotating `APP_SECRET` breaks existing manage links); restore test |
 | Yearly | Renew domain; review privacy notice, retention, hours, services and prices with the clinic |

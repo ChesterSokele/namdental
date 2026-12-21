@@ -36,7 +36,7 @@ Cost: Resend has a free tier with daily and monthly limits that are plenty for o
 **Not live-tested:** the Resend call is verified against a mocked HTTP layer only (this build environment cannot reach api.resend.com). Do one real test booking after configuring keys.
 
 ## Cron
-`vercel.json` calls `/api/cron/notifications` every 10 minutes (Vercel sends `Authorization: Bearer $CRON_SECRET`). Vercel's free Hobby plan only allows daily crons, and is not licensed for commercial use. On other hosts call the URL with the same header from any scheduler.
+`vercel.json` calls `/api/cron/notifications` once a day at 07:00 UTC (09:00 Windhoek), the most the free Hobby plan allows (a more frequent schedule makes Vercel reject the deployment). Emails are still sent immediately when a booking is made; the cron is only the retry sweep for failures. On a paid Vercel plan you can change it to `*/10 * * * *`. Vercel sends `Authorization: Bearer $CRON_SECRET`; Hobby is not licensed for commercial use. On other hosts call the URL with the same header from any scheduler.
 
 ## WhatsApp (future)
 `WhatsAppChannel` is a deliberate stub: it never sends. To enable later you need a Meta Business account with verification, a WhatsApp Business phone number, pre-approved message templates (outbound messages outside a 24 h window must use them), and `WHATSAPP_ENABLED=true`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_ACCESS_TOKEN`. Meta charges per conversation/template category; check current pricing. Patient opt-in for WhatsApp must be recorded (the booking form already captures a preferred contact method). Implement `send()` and queue rows with `channel = 'whatsapp'`; the dispatcher, retries, preferences and admin view already work for it.
